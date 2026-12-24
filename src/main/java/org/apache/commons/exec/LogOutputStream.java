@@ -197,7 +197,7 @@ public abstract class LogOutputStream extends OutputStream {
     public void write(final int cc) throws IOException {
         final byte c = (byte) cc;
         if (c == '\n' || c == '\r') {
-            if (!skip) {
+            if (!skip || c == '\r') {
                 processBuffer();
             }
         } else {

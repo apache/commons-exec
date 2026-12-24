@@ -26,6 +26,9 @@ import java.io.OutputStream;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Disabled;
@@ -94,6 +97,20 @@ class LogOutputStreamTest {
         assertFalse(exec.isFailure(exitValue));
         assertEquals("This string contains UTF-8 characters like the see no evil monkey \uD83D\uDE48 and the right single quotation mark \u2019",
                 ((TestLogOutputStream) systemOut).getOutput());
+    }
+
+    @Test
+    void testConsecutiveCarriageReturnsEmitEmptyLines() throws Exception {
+        final List<String> lines = new ArrayList<>();
+        try (LogOutputStream out = new LogOutputStream() {
+            @Override
+            protected void processLine(final String line, final int logLevel) {
+                lines.add(line);
+            }
+        }) {
+            out.write("a\r\rb\r\r\nc".getBytes(StandardCharsets.US_ASCII));
+        }
+        assertEquals(Arrays.asList("a", "", "b", "", "c"), lines);
     }
 
 }
